@@ -1,8 +1,8 @@
 # arc-world-model
 
-Chapter 02 of [**Solving ARC with Deep Reinforcement Learning**](https://francescobraicovich.github.io/arc-agi-with-rl/): a deterministic 2,070-action grid DSL (`arc3/`) and a 41M-parameter transformer world model studying compositional vs holistic action embeddings, intermediate supervision, 50-step autoregressive rollouts, and gradient-based search in variational action space.
+Chapter 02 of [**Why We Didn’t Solve ARC with Deep Reinforcement Learning**](https://francescobraicovich.github.io/arc-agi-with-rl/): a deterministic 2,070-action grid DSL (`arc3/`) and a 41M-parameter transformer world model studying compositional vs holistic action embeddings, intermediate supervision, 50-step autoregressive rollouts, and gradient-based search in variational action space.
 
-**Authors:** Andrea Bonarrigo, Francesco Braicovich, Vittorio Garavelli, Lorenzo Giambra, Filippo Gombac · Hephaestus Applied AI  
+**Authors:** Andrea Bonarrigo, Francesco Braicovich, Vittorio Garavelli, Lorenzo Giambra, Filippo Gombac  
 *(Authors in alphabetical order.)*
 
 ## Series repositories
