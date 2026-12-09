@@ -1,0 +1,4 @@
+# Control for chain.yaml: the held-out triples' training rows kept. See configs/laptop_scale/chain_seen.yaml.
+extends: chain.yaml
+checkpoint_dir: "runs/post1/chain_seen_seed0"
+holdout: {fraction: 0.1, seed: 0, exclude_from_training: false}

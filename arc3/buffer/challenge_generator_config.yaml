@@ -1,0 +1,46 @@
+# Challenge generator configuration for ARC synthetic challenges
+
+# Total number of challenges to generate
+buffer_size: 100000
+
+# Canvas size for ARCEnv, AND the max grid dimension for sampled grids
+# (previously canvas_size only configured ARCEnv and grid size was silently
+# hardcoded to 4 regardless of this value -- now genuinely honoured)
+canvas_size: 4
+
+# Random seed (set to null for random)
+seed: 42
+
+# Action preset for ARCActionSpace
+action_preset: default
+
+# Challenge and solution JSON paths (required by ARCEnv initialization)
+challenges_json_path: data/challenges.json
+solutions_json_path: data/solutions.json
+
+# Random grid generation settings
+random_grid_h_lambda: 3  # Mean height for Poisson-sampled grids
+random_grid_w_lambda: 3  # Mean width for Poisson-sampled grids
+random_num_colors: 10    # Max number of colors in random grids (previously
+                          # silently capped at 4 regardless of this value --
+                          # now genuinely honoured, up to the ARC max of 10)
+
+# Action sequence settings
+random_lambda_poisson: 2.0  # Mean number of actions per sequence
+
+# Train/test split ratio (0.8 = 80% training, 20% test)
+train_test_split: 0.9
+
+# Also build & save training-traces.pt / test-traces.pt: a flattened,
+# per-step (state, action, colour, mask, next_state, reward, ...) transition
+# table in the replay-buffer .pt schema, one row per step of every example's
+# trace -- for training a step-level world model on task-structured data
+# instead of purely random episodes. See challenge_generator.py::build_traces_pt.
+save_traces: true
+
+# Canvas the traces are padded to. Independent of `canvas_size` above (which
+# bounds how big *sampled* grids are allowed to be): this must match
+# whatever canvas size the world model's encoder was built for, 10x10 for
+# the current one (see configs/base.yaml's encoder_params.image_size in the
+# I-have-a-dreamer repo).
+trace_canvas_size: 10

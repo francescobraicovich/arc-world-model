@@ -1,0 +1,45 @@
+# The laptop-scale arms: three models, one budget. The cluster study (configs/cluster_scale/) scales
+# these up; each of its configs extends the arm of the same name here.
+#
+#   chain.yaml  the world model: colour -> mask -> next grid, each supervised
+#   flat.yaml   the same encoder and the same number of head blocks, next grid only
+#   cnn.yaml    a FiLM-conditioned residual CNN, the simple reference
+#
+# Every arm trains on the same rows: the episode split, minus the 10% of action
+# triples held out for the compositional test (src/dreamer/data/holdout.py).
+# scripts/train.py trains one; scripts/evaluate.py scores it.
+#
+# The size is a budget, not a choice of best model. A full-width world_model
+# epoch on this buffer is ~13 minutes on the M1 Pro this was run on; this one is
+# ~3.5, which is what lets nine runs of ten epochs fit in an evening. The
+# comparison is between arms at equal budget, not against the full model.
+extends: ../world_model.yaml
+checkpoint_dir: "runs/small/chain_seed0"
+wandb_project: world-model-study
+
+holdout: {fraction: 0.1, seed: 0}
+
+latent_dim: 128
+encoder_params:
+  depth: 2
+  heads: 4
+  mlp_dim: 256
+  transformer_dim: 64
+
+world_model:
+  color_head: {depth: 1, heads: 4, mlp_dim: 256, dropout: 0.1}
+  mask_head: {depth: 1, heads: 4, mlp_dim: 256, dropout: 0.1}
+  next_state_head: {depth: 2, heads: 4, mlp_dim: 256, dropout: 0.1, pointer: false}
+  # Used only by flat.yaml: the chain's 1 + 1 + 2 blocks in one head.
+  flat_head: {depth: 4, heads: 4, mlp_dim: 256, dropout: 0.1, pointer: false}
+
+# Used only by cnn.yaml.
+cnn: {channels: 96, depth: 6}
+
+# Kernel launches, not arithmetic, set the step time at this width, so a larger
+# batch is nearly free: 157 ms at 96, 302 ms at 256 (scripts/benchmark.py).
+# lr scales by sqrt(256/96).
+batch_size: 256
+optimizer: {name: adamw, lr: 0.0005, weight_decay: 0.01}
+num_epochs: 10
+patience: 10

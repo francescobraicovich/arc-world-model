@@ -1,0 +1,12 @@
+Provenance of this folder
+-------------------------
+`generators.py` (one generator per ARC-1 training task) and `dsl.py` (the arc-dsl primitives they use) are copied unchanged
+from the Hephaestus/ARC project (`src/rearc`, files dated 27 October 2026). They are Michael Hodel's re-ARC generators
+(https://github.com/michaelhodel/re-arc) and arc-dsl (https://github.com/michaelhodel/arc-dsl).
+
+`utils.py` is that project's `utils.py` with three removals: the matplotlib import and `plot_task`, and the module-level list
+that `unifint` appended to on every call (it grew without bound over millions of calls and played no part in the output).
+
+Licence: MIT, for both upstream repositories (confirmed 2026-10-30 against their LICENSE files: re-ARC "Copyright (c) 2024
+Michael Hodel", arc-dsl "Copyright (c) 2023 Michael Hodel"). The notice and the permission text are in `LICENSE` in this
+folder, as the licence requires for copies of the sources.

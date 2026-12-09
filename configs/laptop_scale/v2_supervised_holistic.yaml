@@ -1,0 +1,5 @@
+# One cell of the 2 x 2: supervised (colour and mask losses on, weight 1.0), holistic action embeddings.
+extends: v2_base.yaml
+checkpoint_dir: "runs/small/v2_supervised_holistic"
+action_embedding: holistic
+loss_weights: {color: 1.0, mask: 1.0, next_state: 1.0}

@@ -1,0 +1,7 @@
+# chain.yaml with a pointer readout on the next-state head (nn/world_model.py PointerReadout):
+# each cell may copy the colour of a cell it points at. Same for both arms.
+extends: chain.yaml
+checkpoint_dir: "runs/post1/chain_ptr_seed0"
+world_model:
+  next_state_head: {pointer: true}
+  flat_head: {pointer: true}

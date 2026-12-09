@@ -1,0 +1,5 @@
+# One cell of the 2 x 2: unsupervised (colour and mask losses off, weight 0.0), compositional action embeddings.
+extends: v2_base.yaml
+checkpoint_dir: "runs/small/v2_unsupervised_compositional"
+action_embedding: compositional
+loss_weights: {color: 0.0, mask: 0.0, next_state: 1.0}

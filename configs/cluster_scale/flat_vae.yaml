@@ -1,0 +1,8 @@
+# The flat model with the variational action latent. See chain_vae.yaml.
+extends: flat.yaml
+checkpoint_dir: "runs/post2/flat_vae_seed0"
+action_vae: {enabled: true, kl_weight: 0.02, warmup_steps: 2846, logvar_init: -4.0}
+action_embedders:
+  action_color_embedder: {dropout_p: 0.0}
+  action_selection_embedder: {dropout_p: 0.0}
+  action_transform_embedder: {dropout_p: 0.0}

@@ -1,0 +1,42 @@
+# Data v2 generator configuration (buffer/data_v2.py). Every key is read by the generator; the whole file is copied into
+# each manifest, so a data file states how it was made.
+
+seed: 0
+canvas_size: 10
+action_preset: default            # must be the preset the world model is built against (dreamer checks the fingerprint)
+
+# Size of a local run. A cluster run passes --rows and --num-shards on the command line.
+rows: 200000
+shards: 8
+
+# Share of groups (a start, a target and 3 or 4 trajectories) drawn from each source.
+categories:
+  random: 0.5
+  rearc: 0.5
+
+random_grids:                     # as the old generator: Poisson shapes (+2, clipped to 2..canvas), a random colour subset
+  h_lambda: 5
+  w_lambda: 5
+  max_colours: 4
+
+# Random grids are split by the hash of their (start, target) pair, so a pair is never in two splits.
+random_split: {val: 0.05, test: 0.05}
+
+rearc:
+  tasks_file: buffer/rearc_tasks.json     # usable tasks and their train/val/test split, written by rearc_gate.py
+  ceiling_range: [0.1, 0.5]               # each draw's difficulty ceiling is drawn from this range
+  split_mass: {train: 0.90, val: 0.05, test: 0.05}   # share of re-ARC groups by split; the task is then uniform within it
+  timeout: 5.0
+
+# Depth of the successful program: uniform over 1..13 has mean 7 (docs/PLAN.md, 7.1).
+depth: {type: uniform, minimum: 1, maximum: 13}
+
+negatives: [2, 3]                 # unsuccessful trajectories per group, drawn uniformly
+walk_probability: 0.5             # a negative leaves from the start with this probability, else from an intermediate state
+
+# The exact "can two actions do it" check costs ~15 s a pair. It runs on this fraction of the groups per split whose pruned
+# program has more than two actions; the others store -1 (not computed). A pruned program of at most two actions stores 1.
+within_two_fraction: {train: 0.0, val: 0.1, test: 0.1}
+
+eval_sets:                        # python -m buffer.data_v2 eval-sets
+  starts_per_grid: 3              # random programs run on each real grid

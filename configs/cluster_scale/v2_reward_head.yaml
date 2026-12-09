@@ -1,0 +1,18 @@
+# The network of step 7 (arc3 docs/project/plan.md, 7.4) at the real size: the winning cell of the 2 x 2 with a
+# variational action latent (as chain_vae.yaml), the target read through the shared encoder and one more block, and a
+# head that predicts the step's reward from the current grid, the predicted next grid and the target. One seed.
+#
+# It extends the supervised compositional cell; slurm/train_reward_head.sh turns the colour and mask losses off when
+# the unsupervised compositional cell won (a holistic table has no variational form). The data stores no reward, so
+# it is computed at load (`load_rewards`).
+extends: v2_supervised_compositional.yaml
+checkpoint_dir: "runs/v2/reward_head_seed0"
+load_rewards: true
+# The KL is warmed up over the first two epochs (about 7,900 steps an epoch on the 5M rows).
+action_vae: {enabled: true, kl_weight: 0.02, warmup_steps: 15800, logvar_init: -4.0}
+action_embedders:
+  action_color_embedder: {dropout_p: 0.0}
+  action_selection_embedder: {dropout_p: 0.0}
+  action_transform_embedder: {dropout_p: 0.0}
+reward_head: {enabled: true, depth: 2, heads: 8, mlp_dim: 1536, dropout: 0.0}
+loss_weights: {color: 1.0, mask: 1.0, next_state: 1.0, reward: 1.0}

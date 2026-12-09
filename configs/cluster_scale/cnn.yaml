@@ -1,0 +1,4 @@
+# See chain.yaml.
+extends: chain.yaml
+stage: cnn_world_model
+checkpoint_dir: "runs/post1/cnn_seed0"

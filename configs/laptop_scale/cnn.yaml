@@ -1,0 +1,4 @@
+# The simple reference: a residual CNN told the action. See chain.yaml.
+extends: chain.yaml
+stage: cnn_world_model
+checkpoint_dir: "runs/small/cnn_seed0"

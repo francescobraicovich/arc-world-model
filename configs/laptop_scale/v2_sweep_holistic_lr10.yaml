@@ -1,0 +1,5 @@
+# Sweep of the holistic table's optimisation (arc3 docs/PLAN.md, section 8, step 4): the supervised holistic cell with
+# the table's learning rate is 10 times the rest. Everything else is v2_supervised_holistic.yaml, so the early learning curve is comparable with that cell's.
+extends: v2_supervised_holistic.yaml
+checkpoint_dir: "runs/small/sweep_holistic_lr10"
+action_table_lr_multiplier: 10.0

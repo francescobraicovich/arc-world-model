@@ -1,0 +1,4 @@
+# The chain with its colour and mask heads removed. See chain.yaml.
+extends: chain.yaml
+stage: flat_world_model
+checkpoint_dir: "runs/small/flat_seed0"

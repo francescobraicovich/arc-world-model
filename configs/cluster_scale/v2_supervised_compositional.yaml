@@ -1,0 +1,4 @@
+# One cell of the 2 x 2: supervised (colour and mask losses on, weight 1.0), compositional action embeddings.
+extends: v2_base.yaml
+checkpoint_dir: "runs/v2/supervised_compositional_seed0"
+loss_weights: {color: 1.0, mask: 1.0, next_state: 1.0}

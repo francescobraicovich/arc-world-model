@@ -1,0 +1,6 @@
+# Sweep of the action tables' optimisation (arc3 docs/PLAN.md, section 8, step 4), the same grid as for the holistic
+# cell: the supervised compositional cell with the three action tables at 10 times the learning rate of the rest.
+# Everything else is v2_supervised_compositional.yaml, so the curve is comparable with that cell's.
+extends: v2_supervised_compositional.yaml
+checkpoint_dir: "runs/small/sweep_compositional_lr10"
+action_table_lr_multiplier: 10.0

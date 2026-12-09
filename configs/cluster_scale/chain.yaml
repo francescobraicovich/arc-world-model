@@ -1,0 +1,42 @@
+# The cluster study: the same three models as configs/laptop_scale/, scaled up and
+# trained for much longer on five times the data.
+#
+# Size. LPN (Macfarlane & Bonnet, 2024) encodes 30x30 ARC grids with 4 layers at
+# width 256 (~3M parameters) and pools to one token. Here the encoder is 6 layers
+# at width 384 and nothing is pooled: every head reads all 106 tokens. With the
+# heads, each model is ~41M parameters (encoder ~18M), matched across the three arms.
+#
+# Budget. 1M transitions (arc3, seed 0; the first 200k are the laptop buffer),
+# 30 epochs at batch 512, warmup then cosine per step, bf16 on an H200.
+# No dropout: with this much data the laptop runs' 0.2 embedding dropout was
+# noise on exactly the cell contents a move has to carry.
+extends: ../laptop_scale/chain.yaml
+buffer_path: "data/rb_mixed100000010_default.pt"
+checkpoint_dir: "runs/post1/chain_seed0"
+wandb_project: world-model-cluster
+
+latent_dim: 384
+encoder_params:
+  depth: 6
+  heads: 8
+  mlp_dim: 1536
+  transformer_dim: 384
+  dropout: 0.0
+  emb_dropout: 0.0
+
+world_model:
+  color_head: {depth: 2, heads: 8, mlp_dim: 1536, dropout: 0.0}
+  mask_head: {depth: 2, heads: 8, mlp_dim: 1536, dropout: 0.0}
+  next_state_head: {depth: 4, heads: 8, mlp_dim: 1536, dropout: 0.0}
+  flat_head: {depth: 8, heads: 8, mlp_dim: 1536, dropout: 0.0}
+
+cnn: {channels: 480, depth: 10}  # ~41M, matched to the transformers
+
+batch_size: 512
+optimizer: {name: adamw, lr: 0.0003, weight_decay: 0.01}
+scheduler: {name: warmup_cosine, warmup_steps: 2000}
+num_epochs: 30
+patience: 30
+device_data: true
+amp: true
+num_workers: 0

@@ -1,0 +1,23 @@
+# The dry run of the 2 x 2 (arc3 docs/PLAN.md, 7.3) at laptop scale, on the 200,000-row slice of data v2.
+#
+# The four cells (v2_supervised_compositional.yaml and its three siblings) extend this file and set two things each:
+# whether the colour and mask losses are on, and whether the action embedding is one table per factor or one row per
+# whole action. Everything else is shared, so a difference between cells is those two choices.
+#
+# The slice brings its own split (train / val / test) and no grid statistics, so `use_grid_statistics` is off.
+# 10% of the action triples are held out of training in every cell; only the compositional cells are scored on them.
+extends: chain.yaml
+wandb_project: world-model-matrix
+
+buffer_path: "data/v2_slice.pt"
+holdout: {fraction: 0.1, seed: 0}
+encoder_params: {use_grid_statistics: false}
+
+# Checkpoints at these numbers of training rows seen (and last.pth at the end), for the low-data readings.
+snapshot_rows: [10000, 25000, 50000, 100000, 200000, 500000, 1000000]
+
+# A run of its own length (the low-data runs of runs/small/run_short.sh): `train_rows` rows in one pass, the schedule
+# spread over those steps. It needs `scheduler.name: warmup_cosine`; `warmup_steps` is read only by that scheduler.
+train_rows: null
+action_table_lr_multiplier: 1.0     # times the learning rate, for the action embedding tables alone
+scheduler: {name: cosine, warmup_steps: 1}

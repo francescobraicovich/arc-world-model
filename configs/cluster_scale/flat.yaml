@@ -1,0 +1,4 @@
+# See chain.yaml.
+extends: chain.yaml
+stage: flat_world_model
+checkpoint_dir: "runs/post1/flat_seed0"

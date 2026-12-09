@@ -1,0 +1,53 @@
+# Buffer generator configuration for ARC replay buffer (joint/Discrete action space).
+# Every key below is actually read by rb_generator_joint.py -- output_filepath
+# was removed (it was never read; the filename is built dynamically instead).
+
+# Data source mode: 'challenge' (real ARC train pairs only), 'random'
+# (synthetic grids + self-generated plans only), or 'mixed' (a small
+# fraction of real-challenge episodes mixed into mostly-random ones)
+mode: mixed
+
+# Maximum number of transitions in the buffer
+buffer_size: 150000
+
+# Number of (exploration) actions per episode when the episode is a real
+# ARC challenge pair -- there's no known program that solves a real task,
+# so these are just random actions scored against the real target.
+num_steps_per_grid: 4
+
+# Canvas size for ARCEnv (also the max grid dimension for sampled grids)
+canvas_size: 10
+
+# Random seed (set to null for random). Seeds python's random module, numpy,
+# and the action space's own RNG -- see buffer/generation_core.seed_everything.
+seed: null
+
+# Action preset for ARCActionSpace
+action_preset: default
+
+# Challenge-episode settings
+challenges_json_path: data/challenges.json
+solutions_json_path: data/solutions.json
+max_grid_dim_h: 5  # Max height for initial grids (challenge/mixed modes)
+max_grid_dim_w: 5  # Max width for initial grids (challenge/mixed modes)
+
+# Random-episode settings
+random_grid_h_lambda: 5   # Mean height for Poisson-sampled grids
+random_grid_w_lambda: 5   # Mean width for Poisson-sampled grids
+random_num_colors: 4      # Max number of colours in sampled grids (<= 10)
+random_lambda_poisson: 7.0    # Mean number of actions per episode's plan
+
+# Probability that a random episode's plan is executed exactly as generated.
+# 1.0 preserves this generator's previous behaviour (this parameter existed
+# before but was never actually wired up to the config, so deviation never
+# happened in practice). Below 1.0, execution deviates onto random actions
+# partway through (still scored against the same fixed target), so the
+# buffer also contains off-policy / "wrong path" transitions instead of only
+# ideal trajectories -- useful for RL training, but a real change to the
+# data, so it's opt-in rather than silently turned on by this refactor.
+probability_of_solving: 1.0
+
+# Skip steps that don't change the state (they don't count towards
+# num_steps_per_grid, so challenge episodes still get that many meaningful
+# steps instead of burning the budget on no-ops)
+skip_no_change_steps: true

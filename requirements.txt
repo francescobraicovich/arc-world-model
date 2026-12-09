@@ -1,0 +1,9 @@
+# Same as pyproject.toml; kept for `pip install -r`.
+torch==2.4.1
+numpy>=1.26,<2
+pyyaml>=6.0
+einops>=0.8
+matplotlib>=3.9
+tqdm>=4.66
+pytest>=8
+wandb>=0.17   # optional: training logs; runs fine without it

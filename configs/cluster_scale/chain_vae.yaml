@@ -1,0 +1,16 @@
+# The hierarchical model with a variational action latent (see VAEActionEmbedder):
+# each action embedding becomes a Gaussian whose mean and variance come from two
+# heads on the looked-up row; training samples from it and adds the KL to N(0, I).
+#
+# kl_weight 0.02 is the ELBO-faithful value: the grid loss is a mean over the ~47
+# real cells of a grid, so a sum-over-cells ELBO has a KL weight of about 1/47.
+# The KL is warmed up over the first two epochs so the network learns to use the
+# action before the prior pulls the clouds together. Action dropout is off: the
+# latent noise replaces it.
+extends: chain.yaml
+checkpoint_dir: "runs/post2/chain_vae_seed0"
+action_vae: {enabled: true, kl_weight: 0.02, warmup_steps: 2846, logvar_init: -4.0}
+action_embedders:
+  action_color_embedder: {dropout_p: 0.0}
+  action_selection_embedder: {dropout_p: 0.0}
+  action_transform_embedder: {dropout_p: 0.0}

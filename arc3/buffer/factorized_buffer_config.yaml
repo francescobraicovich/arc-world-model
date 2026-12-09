@@ -1,0 +1,44 @@
+# Buffer generator configuration for ARC replay buffer (factorized action space).
+# Every key below is actually read by rb_generator_factorized.py --
+# dead/unused keys (output_filepath, num_steps_per_grid, max_grid_dim_h/w,
+# left over from an earlier challenge/random/mixed-mode design this
+# generator no longer has) have been removed.
+
+# Cosmetic label folded into the output filename only (rb_<mode><size>...).
+mode: mixed
+
+# Maximum number of transitions in the buffer
+buffer_size: 200000
+
+# Canvas size for ARCEnv (also the max grid dimension for sampled grids)
+canvas_size: 10
+
+# Random seed (set to null for random). Seeds python's random module, numpy,
+# and the action space's own RNG -- see buffer/generation_core.seed_everything.
+seed: 0
+
+# Action preset for ARCActionSpace
+action_preset: default
+
+# Required by ARCEnv's constructor (this generator never samples real
+# challenges from them, but ARCEnv always loads a corpus)
+challenges_json_path: data/challenges.json
+solutions_json_path: data/solutions.json
+
+# Random grid generation settings
+random_grid_h_lambda: 5   # Mean height for Poisson-sampled grids
+random_grid_w_lambda: 5   # Mean width for Poisson-sampled grids
+random_num_colors: 4      # Max number of colours in sampled grids (<= 10)
+
+# Action sequence settings
+random_lambda_poisson: 7.0    # Mean number of actions per episode's plan
+
+# Probability that an episode's plan is executed exactly as generated.
+# 1.0 preserves this generator's previous behaviour (this parameter existed
+# before but was never actually wired up to the config, so deviation never
+# happened in practice). Below 1.0, execution deviates onto random actions
+# partway through (still scored against the same fixed target), so the
+# buffer also contains off-policy / "wrong path" transitions instead of only
+# ideal trajectories -- useful for RL training, but a real change to the
+# data, so it's opt-in rather than silently turned on by this refactor.
+probability_of_solving: 1.0

@@ -1,0 +1,77 @@
+# Everything the stages must agree on. A stage config extends this file and
+# overrides only what genuinely differs for that stage.
+#
+# seed, val_fraction, split_dir and buffer_path together decide which cached
+# split file is used (see src/dreamer/data/splits.py). A stage that changed one
+# of them would silently train and validate on a different partition, so they
+# are deliberately not stage-level settings.
+
+# --- data --------------------------------------------------------------------
+# Regenerate with arc3 (branch claude/research-writeup or later):
+#   python buffer/rb_generator_factorized.py        # seed 0, 200000 rows, canvas 10
+# then copy buffer/data/rb_mixed20000010_default.pt here. A smaller
+# --buffer-size reproduces this file's first rows bit for bit.
+buffer_path: "data/rb_mixed20000010_default.pt"
+seed: 0
+val_fraction: 0.2
+split_dir: "splits"
+checkpoint_dir: "runs/stages"
+# 8 of this machine's 10 cores are performance cores. Loading is 1% of a GPU
+# epoch, so this is a small win, but it costs nothing: the workers only fetch
+# rows the main process picked, so the batches are unchanged.
+num_workers: 8
+
+# --- the shared state encoder -------------------------------------------------
+latent_dim: 256
+num_arc_colors: 12
+
+# Initialise the encoder from an earlier run. The source must be a file no stage
+# writes (copy the checkpoint you want into weights/pretrained/), and it must
+# carry the same split, or its training data could sit in this validation set.
+use_pretrained_encoder: false
+pretrained_encoder_path: "weights/pretrained/state_encoder.pth"
+freeze_pretrained_encoder: false
+
+encoder_params:
+  depth: 4
+  heads: 16
+  mlp_dim: 512
+  transformer_dim: 96
+  dropout: 0.2
+  emb_dropout: 0.2
+  input_channels: 1
+  image_size: [10, 10]
+  scaled_position_embeddings: false
+  colors_vocab_size: 12
+  # The five per-grid statistics as prefix tokens. They cannot be recomputed differentiably from a predicted
+  # grid (arc3 docs/PLAN.md, E14); the 2x2 study turns them off. On here only so that earlier runs still load.
+  use_grid_statistics: true
+
+# --- the action vocabulary of the DSL -----------------------------------------
+action_embedders:
+  action_color_embedder:
+    num_actions: 23
+    embed_dim: 32
+    dropout_p: 0.1
+  action_selection_embedder:
+    num_actions: 5
+    embed_dim: 32
+    dropout_p: 0.1
+  action_transform_embedder:
+    num_actions: 18
+    embed_dim: 32
+    dropout_p: 0.1
+
+# --- training defaults --------------------------------------------------------
+batch_size: 96
+num_epochs: 200
+log_interval: 10
+grad_clip: 1.0
+
+optimizer:
+  name: adamw
+  lr: 0.0003
+  weight_decay: 0.01  # torch's AdamW default, written out so it is visible
+
+monitor: {key: val_loss, mode: min}
+patience: 10

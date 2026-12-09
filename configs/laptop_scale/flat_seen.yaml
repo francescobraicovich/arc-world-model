@@ -1,0 +1,5 @@
+# Control for flat.yaml: the held-out triples' training rows are kept, so val_comp
+# is scored on combinations this model *has* seen. Same val and val_comp rows.
+extends: flat.yaml
+checkpoint_dir: "runs/small/flat_seen_seed0"
+holdout: {fraction: 0.1, seed: 0, exclude_from_training: false}

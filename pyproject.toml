@@ -1,0 +1,27 @@
+[project]
+name = "dreamer"
+version = "0.1.0"
+description = "A world model of an ARC-style program DSL, and a study of whether it composes"
+requires-python = ">=3.12"
+# The versions every number in the writeup was produced with. torch is pinned
+# exactly: MPS numerics differ between releases, so a different torch is a
+# different experiment, not a different install.
+dependencies = [
+    "torch==2.4.1",
+    "numpy>=1.26,<2",
+    "pyyaml>=6.0",
+    "einops>=0.8",
+    "matplotlib>=3.9",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+logging = ["wandb>=0.17"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
